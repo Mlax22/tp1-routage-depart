@@ -29,7 +29,10 @@ MATERIELS = [
 
 def chercher(reference: str) -> Materiel:
     """Le matériel qui porte cette référence, ou MaterielIntrouvable."""
-    raise NotImplementedError
+    for materiel in MATERIELS:
+        if materiel.reference == reference:
+            return materiel
+    raise MaterielIntrouvable(reference)
 
 
 def filtrer(*, texte: str = "", categorie: str = "") -> list[Materiel]:
@@ -38,9 +41,20 @@ def filtrer(*, texte: str = "", categorie: str = "") -> list[Materiel]:
     Le texte est cherché dans le nom et dans la référence, sans tenir compte des
     majuscules ni des espaces autour. Un critère vide est ignoré.
     """
-    raise NotImplementedError
+    texte = texte.strip().casefold()
+    resultat = []
+    for materiel in MATERIELS:
+        if categorie and materiel.categorie != categorie:
+            continue
+        if texte and texte not in materiel.nom.casefold() and texte not in materiel.reference.casefold():
+            continue
+        resultat.append(materiel)
+    return resultat
 
 
 def compter_par_categorie() -> dict[str, int]:
     """Nombre de matériels de chaque catégorie, par ordre alphabétique."""
-    raise NotImplementedError
+    comptes: dict[str, int] = {}
+    for materiel in MATERIELS:
+        comptes[materiel.categorie] = comptes.get(materiel.categorie, 0) + 1
+    return dict(sorted(comptes.items()))
